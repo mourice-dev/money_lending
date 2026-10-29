@@ -1,0 +1,3 @@
+/app/config/*.sqlite
+/var/sessions/*
+!/var/sessions/.gitignore
