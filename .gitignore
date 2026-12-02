@@ -1,3 +1,5 @@
-/app/config/*.sqlite
-/var/sessions/*
-!/var/sessions/.gitignore
+node_modules/
+frontend/dist/
+backend/.env
+app/config/*.sqlite
+var/sessions/*

@@ -1,0 +1,11 @@
+export const dashboard = data => data;
+export const products = records => records;
+export const productCreated = id => ({id,message:'Loan product created.'});
+export const product = record => record;
+export const productUpdated = id => ({id,message:'Loan product updated.'});
+export const productDeactivated = id => ({id,message:'Loan product deactivated. Existing applications and loans are preserved.'});
+export const applications = records => records;
+export const loans = records => records;
+export const applicationReviewed = status => ({message:`Application ${status.toLowerCase().replace('_',' ')}.`});
+export const disbursed = () => ({message:'Loan disbursed.'});
+export const repayment = data => ({receiptNumber:data.receiptNumber,balanceAfter:data.balanceAfter});

@@ -1,0 +1,513 @@
+{
+  "info": {
+    "name": "Imena Finance API",
+    "description": "Import into Postman. Login with each portal account before its protected requests. The Company Product CRUD Demo folder creates a demo loan product, reads it, updates it, deactivates it, and reactivates it.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:4000/api"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "productId",
+      "value": ""
+    },
+    {
+      "key": "applicationId",
+      "value": "1"
+    },
+    {
+      "key": "loanId",
+      "value": "1"
+    },
+    {
+      "key": "companyId",
+      "value": "1"
+    },
+    {
+      "key": "customerId",
+      "value": "1"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "Admin portal",
+      "item": [
+        {
+          "name": "Login as admin",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@imena.test\",\n  \"password\": \"paste-password-here\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data.token) pm.collectionVariables.set('token', data.token);",
+                  "pm.test('Login succeeded', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Overview",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/overview"
+          }
+        },
+        {
+          "name": "List users",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/users"
+          }
+        },
+        {
+          "name": "List companies",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/companies"
+          }
+        },
+        {
+          "name": "Approve company (changes data)",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/admin/companies/{{companyId}}/status",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"approvalStatus\": \"APPROVED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Verify borrower KYC (changes data)",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/admin/customers/{{customerId}}/kyc",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"VERIFIED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Company portal",
+      "item": [
+        {
+          "name": "Login as approved company",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"inkingi.owner@imena.test\",\n  \"password\": \"paste-password-here\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data.token) pm.collectionVariables.set('token', data.token);",
+                  "pm.test('Login succeeded', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dashboard",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/company/dashboard"
+          }
+        },
+        {
+          "name": "Company Product CRUD Demo",
+          "description": "Run in order. The delete request is a safe soft delete: it sets is_active=false and preserves linked loan records. Reactivate at the end to restore the demo product.",
+          "item": [
+            {
+              "name": "1 - Create demo product",
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/company/products",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"productName\": \"Postman CRUD Demo\",\n  \"description\": \"Temporary product used to demonstrate API CRUD.\",\n  \"minAmount\": 50000,\n  \"maxAmount\": 250000,\n  \"interestRate\": 8.5,\n  \"penaltyRate\": 1.5,\n  \"defaultTerm\": 3,\n  \"maxTerm\": 6,\n  \"requiresCollateral\": false\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const data = pm.response.json();",
+                      "if (data.id) pm.collectionVariables.set('productId', String(data.id));",
+                      "pm.test('Created', () => pm.response.to.have.status(201));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "2 - Read product",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/company/products/{{productId}}"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Product was found', () => pm.response.to.have.status(200));",
+                      "pm.test('Correct product', () => pm.response.json().product_name === 'Postman CRUD Demo');"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "3 - Update product",
+              "request": {
+                "method": "PUT",
+                "url": "{{baseUrl}}/company/products/{{productId}}",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"productName\": \"Postman CRUD Demo Updated\",\n  \"description\": \"Updated through PUT in Postman.\",\n  \"minAmount\": 60000,\n  \"maxAmount\": 300000,\n  \"interestRate\": 9,\n  \"penaltyRate\": 1.5,\n  \"defaultTerm\": 3,\n  \"maxTerm\": 9,\n  \"requiresCollateral\": false,\n  \"isActive\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Updated', () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "4 - Read updated product",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/company/products/{{productId}}"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Updated product name is returned', () => pm.response.json().product_name === 'Postman CRUD Demo Updated');"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "5 - Delete (deactivate) product",
+              "request": {
+                "method": "DELETE",
+                "url": "{{baseUrl}}/company/products/{{productId}}"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Product deactivated', () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "6 - Confirm deactivated",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/company/products/{{productId}}"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Product remains for history but is inactive', () => pm.response.json().is_active === false);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "7 - Restore product (optional cleanup)",
+              "request": {
+                "method": "PUT",
+                "url": "{{baseUrl}}/company/products/{{productId}}",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"productName\": \"Postman CRUD Demo Updated\",\n  \"description\": \"Updated through PUT in Postman.\",\n  \"minAmount\": 60000,\n  \"maxAmount\": 300000,\n  \"interestRate\": 9,\n  \"penaltyRate\": 1.5,\n  \"defaultTerm\": 3,\n  \"maxTerm\": 9,\n  \"requiresCollateral\": false,\n  \"isActive\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Product restored', () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "List products",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/company/products"
+          }
+        },
+        {
+          "name": "Applications",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/company/applications"
+          }
+        },
+        {
+          "name": "Loans",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/company/loans"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Borrower portal",
+      "item": [
+        {
+          "name": "Login as borrower",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"diane.uwase@imena.test\",\n  \"password\": \"paste-password-here\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data.token) pm.collectionVariables.set('token', data.token);",
+                  "pm.test('Login succeeded', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Current account",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/me"
+          }
+        },
+        {
+          "name": "Dashboard",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/customer/dashboard"
+          }
+        },
+        {
+          "name": "Approved companies",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/companies"
+          }
+        },
+        {
+          "name": "Approved loan products",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/products"
+          }
+        },
+        {
+          "name": "Credit score",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/customer/credit-score"
+          }
+        },
+        {
+          "name": "Submit loan application (creates a real request)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/customer/applications",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": {{productId}},\n  \"amount\": 100000,\n  \"termMonths\": 3,\n  \"purpose\": \"Business inventory\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Loan payments",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/customer/loans/{{loanId}}/payments"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import authRoutes from './routes/authRoutes.js';
+import adminRoutes from './routes/adminRoutes.js';
+import catalogRoutes from './routes/catalogRoutes.js';
+import companyRoutes from './routes/companyRoutes.js';
+import customerRoutes from './routes/customerRoutes.js';
+import { notFound,errorHandler } from './middleware/errorHandler.js';
+
+const app=express();
+app.use(helmet());
+app.use(cors({origin:process.env.CLIENT_ORIGIN || 'http://localhost:5173'}));
+app.use(express.json({limit:'32kb'}));
+app.get('/api/health',(req,res)=>res.json({status:'ok'}));
+app.use('/api/auth',authRoutes);
+app.use('/api/admin',adminRoutes);
+app.use('/api',catalogRoutes);
+app.use('/api/company',companyRoutes);
+app.use('/api/customer',customerRoutes);
+app.use(notFound);
+app.use(errorHandler);
+export default app;
